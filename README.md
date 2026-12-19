@@ -1,54 +1,45 @@
-# RoutePlanner_Visualization
-A Java implementation of pathfinding algorithms (DFS, Dijkstra's) for optimal route planning with mandatory attractions, featuring JavaFX visualization and sorting algorithm benchmarks.
+# Route Planner
 
-## 🧭 Project Abstract
+A JavaFX map for planning road trips through selected attractions. Choose two cities, add places to visit and replay the route to see how each stop changes the journey.
 
-This project presents a route planning visualization system implemented in Java, aiming to support the analysis and comparison of classic graph search algorithms, including Depth-First Search (DFS), Dijkstra's Algorithm. Through an interactive GUI interface, users can manually select origin and destination nodes within a simulated road network and observe the algorithm's execution process in real-time. The system is designed as an educational tool to enhance algorithmic understanding and support decision-making in navigation contexts.
+[Interactive map](Route_Planner/src/RoutePlanner/Visualization.java) · [Search algorithms](Route_Planner/src/RoutePlanner/ShortestPath.java) · [Project presentation](Presentation.pptx)
 
----
+## Try the same trip two ways
 
-## 📌 Motivation and Problem Statement
+Set the start to **New York NY** and the destination to **Los Angeles CA**. Choose one attraction at a time, click **Search Route**, then **Play Path**. These results come from the included [road distances](Route_Planner/roads.csv).
 
-Graph search algorithms are foundational in various computer science domains, particularly in transportation systems, robotics, and AI planning. However, their abstract nature often makes them challenging for students to comprehend without visual support. While many theoretical resources exist, few offer interactive visualizations that simultaneously demonstrate the structural behavior of search algorithms and their computational outcomes.
+| Required attraction | Route through the sample network | Miles |
+| --- | --- | ---: |
+| Millennium Park | New York → Philadelphia → Columbus → Chicago → Los Angeles | 2,630 |
+| NASA Space Center | New York → Philadelphia → Columbus → Houston → San Diego → Los Angeles | 2,935 |
 
-This project addresses the gap by providing an intuitive visualization of graph traversal and pathfinding logic, allowing users to explore the behavior of different algorithms under identical conditions. The system promotes algorithmic literacy through direct interaction and visual feedback.
+Use Ctrl or Shift while clicking to select multiple attractions. Drag to pan the map and scroll to zoom. Distances reflect the sample dataset.
 
----
+## Run the application
 
-## 🎯 Objectives
+Use JDK 21 and a matching JavaFX SDK. In a Bash shell, set `PATH_TO_FX` to the SDK's `lib` directory. Start in the repository root.
 
-- To implement and visualize multiple graph-based pathfinding algorithms within a unified system.
-- To support user-driven comparison of algorithm efficiency and route optimality.
-- To design an intuitive and minimal graphical interface suitable for educational and demonstrative use.
-- To provide a modular codebase that can be extended with new datasets or algorithms.
+```bash
+cd Route_Planner
+javac -encoding UTF-8 --module-path "$PATH_TO_FX" --add-modules javafx.controls -d out/classes src/RoutePlanner/*.java
+java --module-path "$PATH_TO_FX" --add-modules javafx.controls -cp out/classes RoutePlanner.Visualization
+```
 
----
+Keep [Route_Planner](Route_Planner/) as the working directory. Both [attractions.csv](Route_Planner/attractions.csv) and [roads.csv](Route_Planner/roads.csv) load through relative paths.
 
-## ⚙️ System Architecture
+## How the planner handles required stops
 
-The system is developed in Java and structured using object-oriented principles. The architecture consists of the following core modules:
+[RoutePlanner.java](Route_Planner/src/RoutePlanner/RoutePlanner.java) maps each attraction to its city. The JavaFX interface uses Dijkstra's algorithm. For routes with required stops, the search tracks both the current city and the set of cities still to visit.
 
-- **`RoadNetwork.java`**: Constructs the graph using an adjacency list representation of cities and roads.
-- **`AttractionManager.java`**: Manages metadata for cities/attractions.
-- **`DFSPathFinder.java`**, **`DijkstraPathFinder.java`**, **`AStarPathFinder.java`**: Individual classes implementing the respective search algorithms.
-- **`Visualization.java`**: GUI implementation using JavaFX.
-- **`PathResults.java`**: Encapsulates the final path and distance computed.
-- **`Main.java`**: Entry point for launching the system.
+For example, reaching Columbus before visiting Chicago and reaching it after visiting Chicago represent different search states. Keeping them separate lets the planner compare journeys that satisfy different parts of the itinerary. The source also contains a DFS implementation for comparison.
 
-Each algorithm operates over the same abstract graph structure, enabling side-by-side analysis with consistent data.
+## Run the sorting benchmark separately
 
----
+From `Route_Planner`, run the following without JavaFX.
 
-## 🖥️ Visualization Features
+```bash
+javac -encoding UTF-8 -d out/classes src/Sorting/*.java
+java -cp out/classes Sorting.SortingBenchmark
+```
 
-- **Interactive City Selection**: Choose start and end nodes via dropdown interface.
-- **Algorithm Switching**: Toggle between DFS, Dijkstra for comparative evaluation.
-- **Route Highlighting**: Display of visited nodes, shortest path, and total distance.
-- **Graphical Interface**: Node-edge structure displayed in a custom 2D layout.
-
----
-
-## 🔧 Installation and Execution
-
-- Java Development Kit (JDK 8 or later)
-- Java-compatible IDE (e.g., IntelliJ IDEA or Eclipse)
+[SortingBenchmark.java](Route_Planner/src/Sorting/SortingBenchmark.java) times insertion sort, quicksort and merge sort on sorted and random inputs of 1,000 and 10,000 places. Each algorithm receives a copy of the same input. The console reports elapsed time in nanoseconds.
